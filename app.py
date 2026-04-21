@@ -29,7 +29,7 @@ def login():
  
 @app.route('/dashboard')
 def dashboard():
-    return page("<h2>Dashboard</h2><p><a href='/mcq'>Start MCQ Test</a></p><p><a href='/voice'>Voice Analysis</a></p>")
+    return page("<h2>Dashboard</h2><p><a href='/mcq'>Start MCQ Test</a></p><p><a href='/upload'>Upload Documents</a></p>")
  
 @app.route('/mcq',methods=['GET','POST'])
 def mcq():
@@ -46,15 +46,18 @@ def mcq():
     h+="<button>Submit</button></form>"
     return page(h)
  
-@app.route('/voice',methods=['GET','POST'])
-def voice():
+@app.route('/upload',methods=['GET','POST'])
+def upload():
     if request.method=='POST':
-        txt=request.form['speech'].lower()
-        ext=sum(txt.count(w) for w in ['friends','party','talk','people'])
-        intro=sum(txt.count(w) for w in ['alone','quiet','read','think'])
+        f=request.files['file']
+        name=f.filename.lower()
+        data=f.read().decode(errors='ignore') if name.endswith('.pdf') or name.endswith('.docx') or name.endswith('.txt') else ''
+        txt=data.lower()
+        ext=sum(txt.count(w) for w in ['friends','party','talk','people','team'])
+        intro=sum(txt.count(w) for w in ['alone','quiet','read','think','self'])
         session['voice']=ext-intro
         return redirect('/result')
-    return page("""<h2>Voice Analysis</h2><p>Press mic and speak</p><form method='post'><input id='speech' name='speech' placeholder='Speech text'><button type='button' onclick='startRec()'>🎤 Start Mic</button><button>Analyze</button></form><script>function startRec(){var r=new(window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang='en-US';r.onresult=function(e){document.getElementById('speech').value=e.results[0][0].transcript;};r.start();}</script>""")
+    return page("<h2>Upload Document</h2><form method='post' enctype='multipart/form-data'><input type='file' name='file' accept='.pdf,.docx,.jpg' required><button>Analyze File</button></form>")
  
 @app.route('/result')
 def result():
